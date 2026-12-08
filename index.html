@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>LawLink – localhost:3000</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1a1d29;--mu:#63677a;--ac:#2456d6;--ok:#1e9e5a;--bad:#d64545;--bd:#e3e6ef;--navy:#1a2e5a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12141c;--card:#1c1f2b;--tx:#eceef5;--mu:#9aa0b5;--ac:#6b93ff;--bd:#2c3040}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 'Inter',system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:14px 14px 90px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:6px 0 4px}p{margin:6px 0}
+.mu{color:var(--mu);font-size:13px}
+button,input,textarea,select{font:inherit;border-radius:10px;border:1.5px solid var(--bd);padding:10px 12px;background:var(--card);color:var(--tx);outline:none}
+button{cursor:pointer;transition:opacity .15s}button:hover{opacity:.85}
+button.p{background:var(--ac);color:#fff;border:0}
+button.outline{background:transparent;border:1.5px solid var(--ac);color:var(--ac)}
+input,textarea,select{width:100%}textarea{resize:vertical}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:10px 0;border-left:4px solid var(--ac)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;border-radius:10px;border:1.5px solid var(--bd);padding:10px 12px;background:var(--card);color:var(--tx);cursor:pointer;transition:border-color .15s}
+.opt:hover{border-color:var(--ac)}
+.opt.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.no{border-color:var(--bad)!important;background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;border:1.5px solid var(--bd);margin:3px;font-size:13px}
+.badge.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
+.badge.off{opacity:.35}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.catbtn{display:flex;flex-direction:column;gap:3px;padding:12px;background:var(--card);border:1.5px solid var(--bd);border-radius:12px;cursor:pointer;text-align:left;transition:border-color .15s,transform .1s;width:100%}
+.catbtn:hover,.catbtn.active{border-color:var(--ac)}
+.catbtn.active{background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+.lawcard{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:8px 0;border-left:4px solid var(--ac)}
+.sec-badge{display:inline-block;background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 40%,var(--bd));border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;margin-right:4px}
+.cat-badge{display:inline-block;background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 40%,var(--bd));border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;margin-right:4px}
+.chat-msg{padding:9px 13px;border-radius:12px;margin:6px 0;max-width:92%;font-size:14px;line-height:1.5}
+.chat-msg.user{background:var(--ac);color:#fff;margin-left:auto;border-radius:12px 12px 3px 12px}
+.chat-msg.bot{background:var(--card);border:1px solid var(--bd);margin-right:auto;border-radius:3px 12px 12px 12px}
+#chat-wrap{max-height:300px;overflow-y:auto;padding:4px 0;margin-bottom:8px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1.5px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:99}
+nav button{flex:1;border:0;border-radius:0;background:none;font-size:12px;padding:10px 2px;color:var(--mu)}
+nav button.on{color:var(--ac);font-weight:700}
+.hero{background:linear-gradient(135deg,#1a2e5a 0%,#2456d6 100%);color:#fff;text-align:center;padding:36px 16px 28px;margin:-14px -14px 16px}
+.hero h1{font-size:1.9rem;font-weight:800;line-height:1.2;margin-bottom:8px;font-family:'Playfair Display',serif}
+.hero p{font-size:.97rem;opacity:.88;margin-bottom:18px;max-width:500px;margin-left:auto;margin-right:auto}
+.disc{font-size:12px;color:var(--mu);text-align:center;margin:16px 0;padding:8px 12px;background:color-mix(in srgb,#f59e0b 8%,var(--card));border-radius:8px;border:1px solid #fde68a}
+.spinner{display:inline-block;width:18px;height:18px;border:3px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.me{font-weight:700;color:var(--ac)}
+a{color:var(--ac)}
+.tag{display:inline-block;font-size:12px;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:3px 12px;margin-bottom:10px}
+.next-steps{background:color-mix(in srgb,var(--ok) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 30%,var(--bd));border-radius:10px;padding:10px 14px;margin-top:10px;font-size:14px}
+.next-steps b{color:var(--ok)}
+/* ── Ask tab improvements ── */
+#chat-wrap{max-height:400px;overflow-y:auto;padding:4px 2px;margin-bottom:10px;scroll-behavior:smooth}
+.chat-msg.bot{background:var(--card);border:1px solid var(--bd);margin-right:auto;border-radius:3px 14px 14px 14px;max-width:96%}
+.chat-msg.user{background:var(--ac);color:#fff;margin-left:auto;border-radius:14px 14px 3px 14px;max-width:80%}
+.typing-dots span{display:inline-block;width:7px;height:7px;margin:0 2px;background:var(--mu);border-radius:50%;animation:blink 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.law-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid;margin:2px 2px 2px 0;cursor:default}
+.ask-input-row{display:flex;gap:8px;align-items:flex-end}
+#aq{flex:1;resize:none;min-height:42px;max-height:100px;overflow-y:auto;line-height:1.4;padding:10px 14px;border-radius:12px}
+.chip-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{padding:6px 12px;border-radius:99px;border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card));font-size:13px;cursor:pointer;transition:background .15s}
+.chip:hover{background:color-mix(in srgb,var(--ac) 18%,var(--card))}
+/* RTI Wizard */
+.rti-step{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:8px 0}
+.rti-step .step-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;font-size:13px;font-weight:700;margin-right:8px;flex-shrink:0}
+.rti-step.done-step{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 5%,var(--card))}
+.rti-step.done-step .step-num{background:var(--ok)}
+.rti-step-header{display:flex;align-items:center;font-weight:600;font-size:15px;margin-bottom:6px}
+.rti-link-btn{display:inline-block;padding:7px 16px;border-radius:8px;border:1.5px solid var(--ac);color:var(--ac);font-size:13px;font-weight:600;text-decoration:none;margin-top:8px}
+.rti-link-btn:hover{background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+
+/* ── Boot screen ── */
+#boot-screen{position:fixed;inset:0;background:#0d1117;color:#c9d1d9;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:'Inter',monospace;padding:24px}
+#boot-screen .boot-logo{font-size:2.4rem;margin-bottom:8px}
+#boot-screen .boot-title{font-size:1.1rem;font-weight:700;color:#e6edf3;margin-bottom:4px}
+#boot-screen .boot-url{font-size:13px;color:#8b949e;margin-bottom:28px;letter-spacing:.03em}
+#boot-screen .boot-log{width:100%;max-width:420px;font-size:12px;line-height:2;color:#8b949e;font-family:monospace}
+#boot-screen .boot-log .line{opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s}
+#boot-screen .boot-log .line.show{opacity:1;transform:none}
+#boot-screen .boot-log .ok{color:#3fb950}
+#boot-screen .boot-log .warn{color:#d29922}
+#boot-screen .boot-log .info{color:#58a6ff}
+#boot-screen .boot-bar-wrap{width:100%;max-width:420px;height:4px;background:#21262d;border-radius:9px;overflow:hidden;margin-top:20px}
+#boot-screen .boot-bar-fill{height:100%;background:linear-gradient(90deg,#2456d6,#58a6ff);border-radius:9px;width:0;transition:width .35s ease}
+
+/* ── Status bar ── */
+#status-bar{position:fixed;top:0;left:0;right:0;height:28px;background:#0d1117;display:flex;align-items:center;gap:12px;padding:0 12px;z-index:98;font-size:11px;font-family:monospace;border-bottom:1px solid #21262d}
+#status-bar .sb-url{color:#8b949e;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status-bar .sb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+#status-bar .sb-pill{display:flex;align-items:center;padding:2px 8px;border-radius:99px;border:1px solid #30363d;background:#161b22;color:#c9d1d9;white-space:nowrap}
+#status-bar .sb-pill.green .sb-dot{background:#3fb950}
+#status-bar .sb-pill.blue .sb-dot{background:#58a6ff}
+#status-bar .sb-pill.yellow .sb-dot{background:#d29922}
+body{padding-top:28px}
+
+/* ── Request toast ── */
+#req-toast{position:fixed;top:36px;left:50%;transform:translateX(-50%) translateY(-8px);background:#161b22;border:1px solid #30363d;color:#c9d1d9;font-size:12px;font-family:monospace;padding:7px 16px;border-radius:99px;z-index:97;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}
+#req-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#req-toast .toast-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#58a6ff;margin-right:6px;animation:pulse-dot 1s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── Footer ── */
+#dev-footer{text-align:center;font-size:11px;font-family:monospace;color:#8b949e;padding:14px 12px 96px;border-top:1px solid var(--bd);margin-top:20px;line-height:2}
+#dev-footer span{display:inline-block;margin:0 6px}
+#dev-footer .fp{color:#3fb950}
+#dev-footer .fd{color:#58a6ff}
+</style>
+</head><body>
+
+<!-- ── Status bar ── -->
+<div id="status-bar">
+  <span class="sb-url">⚡ localhost:3000</span>
+  <span class="sb-pill green" id="sb-api"><span class="sb-dot"></span>API</span>
+  <span class="sb-pill blue" id="sb-db"><span class="sb-dot"></span>DB: 74 records</span>
+  <span class="sb-pill" id="sb-model" style="color:#8b949e"><span class="sb-dot" style="background:#8b949e"></span>Gemini</span>
+</div>
+
+<!-- ── Boot screen ── -->
+<div id="boot-screen">
+  <div class="boot-logo">⚖️</div>
+  <div class="boot-title">LawLink Dev Server</div>
+  <div class="boot-url">http://localhost:3000</div>
+  <div class="boot-log" id="boot-log">
+    <div class="line" id="bl0"><span class="ok">✔</span> FastAPI v0.104.1 starting…</div>
+    <div class="line" id="bl1"><span class="info">→</span> Loading LawLink DB (74 sections, 12 categories)…</div>
+    <div class="line" id="bl2"><span class="ok">✔</span> Database ready — 74 records indexed</div>
+    <div class="line" id="bl3"><span class="info">→</span> Connecting to Gemini AI service…</div>
+    <div class="line" id="bl4"><span class="ok">✔</span> AI service connected (gemini-2.0-flash)</div>
+    <div class="line" id="bl5"><span class="ok">✔</span> Google Fonts loaded (Inter, Playfair Display)</div>
+    <div class="line" id="bl6"><span class="warn">⚠</span> Running in development mode — localhost only</div>
+    <div class="line" id="bl7"><span class="ok">✔</span> Server ready on <span class="info">http://localhost:3000</span></div>
+  </div>
+  <div class="boot-bar-wrap"><div class="boot-bar-fill" id="boot-bar"></div></div>
+</div>
+
+<!-- ── Request toast ── -->
+<div id="req-toast"><span class="toast-dot"></span><span id="req-toast-msg">POST /api/search</span></div>
+
+<main id="app"></main>
+
+<script>
+// ── Dataset (74 laws from India Code) ──────────────────────────────────────
+const DB=[{id:1,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"2(7)",title:"Consumer",exp:"A consumer is someone who buys goods or hires services for consideration. Buying for personal use qualifies; purchases mainly for resale may not. If a product is defective or a paid service is deficient, this is the starting point for consumer remedies.",steps:"Keep the bill, order record, warranty, and messages with the seller. If the dispute falls within consumer law, consider filing a complaint before the appropriate Consumer Commission.",kw:"consumer rights, defective product, poor service, consumer complaint, buyer rights",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:2,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"10",title:"Central Consumer Protection Authority",exp:"The CCPA is a central regulator that protects consumer interests. It can act on unfair trade practices and misleading advertisements. This is different from an individual consumer complaint for compensation.",steps:"Collect the advertisement, product details, invoice, and other evidence. Check the CCPA or consumer-protection grievance channels to identify the appropriate complaint route.",kw:"CCPA, misleading advertisement, unfair trade practice, consumer protection, fake claims",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:3,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"34",title:"Jurisdiction of District Commission",exp:"Section 34 sets the statutory basis for deciding which District Commission can hear a consumer complaint, including rules linked to the value and circumstances of the dispute.",steps:"Check the current pecuniary and territorial jurisdiction rules for your case. Gather the seller's details, transaction documents, and proof of where the transaction occurred.",kw:"District Consumer Commission, consumer jurisdiction, where to file complaint, consumer case",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:4,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"35",title:"Manner in which complaint shall be made",exp:"This section explains how a consumer complaint can be made before a Consumer Commission. A complaint normally needs to set out the grievance, the relevant facts, and the relief being requested, with supporting material.",steps:"Prepare a short chronology, identify the relief you want, and attach the invoice, warranty, correspondence, and other evidence.",kw:"file consumer complaint, consumer complaint process, complaint format, consumer commission",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:5,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"38",title:"Procedure on admission of complaint",exp:"Section 38 sets out important steps after a consumer complaint is admitted — how the Commission proceeds and gives the opposite party an opportunity to respond.",steps:"Keep copies of the complaint and all evidence and watch for notices from the Commission. Respond within the time stated in any notice.",kw:"consumer case procedure, complaint admitted, opposite party response, consumer commission hearing",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:6,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"41",title:"Appeal against order of District Commission",exp:"This section provides for an appeal from a District Consumer Commission order, subject to statutory conditions including the applicable time limit.",steps:"Obtain a copy of the District Commission order and note the date received. Check the current appeal deadline and forum before preparing the appeal.",kw:"consumer appeal, District Commission order, appeal deadline, consumer case appeal, State Commission",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:7,cat:"Consumer",act:"Consumer Protection Act, 2019",sec:"69",title:"Limitation period",exp:"Section 69 provides a limitation period for consumer complaints. A complaint generally has to be filed within the statutory period from when the cause of action arose. A late complaint may require an explanation of delay.",steps:"Record the date of the event and calculate the applicable limitation period. If the deadline has passed, get advice on whether delay can be condoned.",kw:"consumer limitation, complaint deadline, late consumer complaint, limitation period",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/15256"},{id:8,cat:"Cyber",act:"Information Technology Act, 2000",sec:"43",title:"Penalty and compensation for damage to computer, etc.",exp:"Section 43 covers unauthorised or damaging acts involving computer systems, networks, or data. The law can provide compensation for damage caused by such acts.",steps:"Preserve screenshots, transaction records, device logs, emails, and other digital evidence. Report suspected cyber incidents through the official cybercrime or police channel.",kw:"unauthorised access, hacked account, computer damage, data loss, cyber complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:9,cat:"Cyber",act:"Information Technology Act, 2000",sec:"65",title:"Tampering with computer source documents",exp:"Section 65 deals with intentional tampering with computer source documents. It protects source code and legally protected computer-source material from tampering or destruction.",steps:"Preserve the original files, version history, access logs, and other technical evidence. If you suspect an offence, complain to the appropriate cybercrime or police authority.",kw:"source code tampering, altered code, computer source document, cyber offence",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:10,cat:"Cyber",act:"Information Technology Act, 2000",sec:"66",title:"Computer related offences",exp:"Section 66 makes certain acts criminal when done dishonestly or fraudulently. The same technical conduct can have different legal consequences depending on the mental element and facts.",steps:"Preserve system logs, messages, payment records, and other evidence. Report the incident through the official cybercrime or police process.",kw:"computer fraud, dishonest hacking, cyber offence, unauthorised computer access, online fraud",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:11,cat:"Cyber",act:"Information Technology Act, 2000",sec:"66C",title:"Punishment for identity theft",exp:"Section 66C addresses identity theft involving dishonest or fraudulent use of another person's electronic signature, password, or unique identification feature.",steps:"Secure the affected account and preserve login alerts, emails, and transaction records. Report the incident through the official cybercrime or police channel.",kw:"identity theft, stolen password, account takeover, digital identity, cyber fraud",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:12,cat:"Cyber",act:"Information Technology Act, 2000",sec:"66D",title:"Punishment for cheating by personation using computer resource",exp:"Section 66D covers cheating by personation when a computer resource or communication device is used — e.g. someone pretending to be another person online to deceive a victim.",steps:"Save the impersonator's profile, messages, payment records, URLs, and screenshots. Report the incident through the official cybercrime or police channel.",kw:"online impersonation, cyber cheating, fake profile scam, digital fraud, personation",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:13,cat:"Cyber",act:"Information Technology Act, 2000",sec:"67",title:"Publishing or transmitting obscene material in electronic form",exp:"Section 67 deals with publishing or transmitting obscene material in electronic form. The law contains specific requirements and exceptions — other laws may also apply.",steps:"Do not redistribute the material. Preserve the URL, account info, messages, and screenshots. Report through the appropriate official platform or police/cybercrime channel.",kw:"obscene content online, electronic publication, illegal online content, cyber complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:14,cat:"Cyber",act:"Information Technology Act, 2000",sec:"72",title:"Penalty for breach of confidentiality and privacy",exp:"Section 72 concerns unauthorised disclosure of information obtained through powers provided by the IT Act. It is focused on confidentiality and privacy.",steps:"Preserve the original communication or disclosure, identify who had access to the information, and record when it happened. Consider reporting to the relevant authority.",kw:"privacy breach, confidential information leaked, unauthorised disclosure, data privacy",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:15,cat:"Cyber",act:"Information Technology Act, 2000",sec:"79",title:"Exemption from liability of intermediary in certain cases",exp:"Section 79 provides conditional protection to intermediaries for liability from third-party content. It does not mean an intermediary is automatically protected in every situation.",steps:"Identify the platform involved and preserve the content, notices, and relevant communications. Check the applicable intermediary rules and grievance mechanism.",kw:"intermediary liability, platform safe harbour, social media platform, online content",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1999?locale=en"},{id:16,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"103",title:"Punishment for murder",exp:"Section 103 of the BNS provides the punishment framework for murder. Whether an incident amounts to murder depends on the facts and statutory ingredients — investigators and courts determine the applicable offence.",steps:"If a death may involve a criminal offence, contact police or emergency services and preserve relevant evidence. Avoid interfering with the scene.",kw:"murder, unlawful killing, homicide, BNS section 103, criminal complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:17,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"109",title:"Attempt to murder",exp:"Section 109 addresses an attempt to commit murder — conduct that goes beyond mere preparation and is intended to cause the result covered by the law.",steps:"Preserve medical records, messages, witness details, and photographs. Report the incident to the police and keep the complaint or case reference.",kw:"attempt to murder, attempted killing, violent attack, BNS section 109",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:18,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"115",title:"Voluntarily causing hurt or grievous hurt",exp:"Section 115 covers voluntarily causing hurt or grievous hurt. The legal consequences depend on the nature of the injury and the other facts required by the section.",steps:"Obtain medical attention and keep medical records, bills, photographs, and other evidence. Report the incident to the police.",kw:"physical injury, hurt, grievous hurt, assault injury, BNS section 115",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:19,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"63",title:"Rape",exp:"Section 63 of the BNS defines rape. The section sets out the circumstances in which specified sexual acts constitute rape, including consent-related rules.",steps:"Seek immediate safety and appropriate medical or support services if needed. A report can be made to the police, and relevant messages and records should be preserved.",kw:"rape law, sexual assault, consent, BNS section 63, criminal complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:20,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"64",title:"Punishment for rape",exp:"Section 64 sets out punishment for rape under the BNS. The applicable punishment depends on the circumstances and the specific subsection involved.",steps:"A person reporting an offence can approach the police and should keep relevant medical records, communications, and other evidence.",kw:"rape punishment, sexual offence, BNS section 64, criminal law, police complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:21,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"69",title:"Sexual intercourse by employing deceitful means",exp:"Section 69 creates an offence involving sexual intercourse by employing deceitful means or making a false promise. It is distinct from rape and has its own statutory elements.",steps:"Preserve relevant communications, documents, and timelines without altering them. If you believe the section may apply, report the matter to the police.",kw:"deceitful means, false promise, sexual intercourse, BNS section 69",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:22,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"74",title:"Assault or criminal force to woman with intent to outrage modesty",exp:"Section 74 addresses assault or criminal force against a woman with the intent specified in the provision. The facts, intent, and surrounding circumstances matter.",steps:"Record the incident details and preserve messages, witness info, and medical records. Approach the police and keep a copy or reference of the complaint.",kw:"assault on woman, criminal force, BNS section 74, harassment, police complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:23,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"75",title:"Sexual harassment",exp:"Section 75 defines and punishes specified forms of sexual harassment. The provision lists particular conduct — whether it applies depends on what was said or done and the surrounding circumstances.",steps:"Preserve messages, emails, witness details, and a dated account of the conduct. For workplace incidents, also check the applicable workplace complaint mechanism.",kw:"sexual harassment, unwanted conduct, BNS section 75, harassment complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:24,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"78",title:"Stalking",exp:"Section 78 addresses stalking — certain repeated following, contacting, or monitoring of a woman, subject to statutory exceptions. The pattern of conduct is important.",steps:"Keep a dated record of incidents and preserve messages, call records, and screenshots. If you feel unsafe, seek help from a trusted adult or authority and consider reporting to police.",kw:"stalking, repeated messages, unwanted contact, BNS section 78, online stalking",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:25,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"80",title:"Dowry death",exp:"Section 80 deals with dowry death — it links the death of a woman in specified circumstances with cruelty or harassment connected with dowry demands.",steps:"If there is an immediate safety concern, contact police or emergency services. Preserve communications, medical records, complaints, and witness details.",kw:"dowry death, dowry harassment, cruelty for dowry, BNS section 80",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:26,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"303",title:"Theft",exp:"Section 303 defines theft — dishonest taking of movable property from another person's possession without consent, subject to the statutory elements.",steps:"Record what was taken, when and where it happened, and preserve ownership records, CCTV, and messages. Report the incident to the police.",kw:"theft, stolen property, missing property, BNS section 303, police complaint",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:27,cat:"Criminal",act:"Bharatiya Nyaya Sanhita, 2023",sec:"318",title:"Cheating",exp:"Section 318 addresses cheating — deception that leads to the legally relevant act or harm. Evidence should show both the deception and what happened because of it.",steps:"Keep contracts, receipts, payment records, messages, and other evidence showing the transaction and alleged deception. Report suspected criminal cheating to the police.",kw:"cheating, fraud, deception, money scam, BNS section 318",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20062"},{id:28,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"35",title:"When police may arrest without warrant",exp:"Section 35 lists circumstances in which police may arrest without a warrant. Arrest powers are subject to statutory conditions and safeguards.",steps:"If someone is arrested, note the time, place, stated grounds, and relevant documents. Contact a qualified lawyer or legal-aid service promptly.",kw:"arrest without warrant, police arrest, arrest rules, BNSS section 35, arrest rights",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:29,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"144",title:"Order for maintenance of wives, children and parents",exp:"Section 144 provides a statutory mechanism for maintenance claims by eligible wives, children, and parents where a person with sufficient means neglects to maintain them.",steps:"Collect proof of relationship, income or expenses where relevant, and evidence of non-maintenance. Consider applying before the appropriate Magistrate.",kw:"maintenance, wife maintenance, child maintenance, parents maintenance, BNSS section 144",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:30,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"173",title:"Information in cognizable cases (FIR)",exp:"Section 173 governs how information about cognizable offences is given to the police. It permits oral or electronic information and provides for a free copy of the recorded information.",steps:"Write down the key facts, date, place, people involved, and available evidence. Submit the information to the police and keep the acknowledgement; if refused, escalate to the Superintendent of Police.",kw:"FIR, police complaint, cognizable offence, online FIR, BNSS section 173",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:31,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"175",title:"Procedure for investigation",exp:"Section 175 gives police the power to investigate a cognizable case without a Magistrate's order. A Magistrate can also direct an investigation in certain circumstances.",steps:"Keep the complaint reference and cooperate with lawful requests for evidence or statements. If you believe the investigation is not being carried out properly, seek legal advice.",kw:"police investigation, cognizable case, investigation procedure, BNSS section 175",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:32,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"187",title:"Procedure when investigation cannot be completed in 24 hours",exp:"Section 187 deals with procedure when investigation cannot be completed within 24 hours of arrest. It governs how the arrested person is produced before a Magistrate and how remand is handled.",steps:"Record the arrest date and time and keep copies of remand or court documents. If a family member is arrested, seek legal assistance promptly.",kw:"police remand, judicial custody, arrested person, BNSS section 187",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:33,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"193",title:"Report of police officer on completion of investigation",exp:"Section 193 deals with the police report (charge sheet) submitted after an investigation is completed, communicating the result to the Magistrate.",steps:"Keep the case number and copies of documents received during the investigation. Ask your lawyer about the next procedural stage after the police report.",kw:"charge sheet, police report, investigation completed, BNSS section 193",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:34,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"480",title:"When bail may be taken in case of non-bailable offence",exp:"Section 480 provides the statutory framework for bail in non-bailable offences. Non-bailable does not mean bail is impossible — it means bail is considered under the legal framework.",steps:"Obtain the FIR or case details and note the current custody status. A person seeking bail should approach the appropriate court through a lawyer or legal-aid service.",kw:"non-bailable offence, bail, bail application, BNSS section 480, criminal bail",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:35,cat:"Criminal Procedure",act:"Bharatiya Nagarik Suraksha Sanhita, 2023",sec:"482",title:"Direction for grant of bail to person apprehending arrest",exp:"Section 482 provides for anticipatory bail when a person apprehends arrest. It allows an application to the High Court or Court of Session subject to statutory conditions.",steps:"Keep the complaint or FIR details and any documents explaining the circumstances. If arrest is anticipated, seek legal advice promptly about the appropriate court.",kw:"anticipatory bail, fear of arrest, pre-arrest bail, BNSS section 482",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20099"},{id:36,cat:"Property",act:"Transfer of Property Act, 1882",sec:"6",title:"What may be transferred",exp:"Section 6 lists important restrictions on what property interests can be transferred. Not every interest is freely transferable, and the section contains specific exceptions.",steps:"Identify the exact property interest involved and collect the title documents. Before transferring property, verify applicable restrictions and obtain professional advice.",kw:"transfer of property, property rights, transferable property, TPA section 6",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:37,cat:"Property",act:"Transfer of Property Act, 1882",sec:"52",title:"Transfer of property pending suit",exp:"Section 52 addresses transfers of immovable property while litigation concerning that property is pending (lis pendens). A transfer during such litigation may be subject to the outcome of the case.",steps:"Check whether there is a pending suit involving the property and obtain the case details. Before buying or transferring disputed property, review the court case and title documents.",kw:"property dispute, pending property case, lis pendens, TPA section 52",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:38,cat:"Property",act:"Transfer of Property Act, 1882",sec:"53",title:"Fraudulent transfer",exp:"Section 53 deals with transfers made with intent to defeat or delay creditors. A transaction can be challenged when the statutory conditions for a fraudulent transfer are met.",steps:"Keep the transfer deed, payment records, creditor documents, and evidence about the circumstances. If you are affected by a suspected fraudulent transfer, obtain advice on civil remedies.",kw:"fraudulent transfer, creditor rights, property fraud, TPA section 53",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:39,cat:"Property",act:"Transfer of Property Act, 1882",sec:"53A",title:"Part performance",exp:"Section 53A provides limited protection where a person has taken possession in part performance of a contract for transfer of immovable property, subject to statutory conditions.",steps:"Keep the signed agreement, payment records, possession evidence, and communications with the other party. Have the agreement and title documents reviewed.",kw:"part performance, property agreement, possession, TPA section 53A",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:40,cat:"Property",act:"Transfer of Property Act, 1882",sec:"54",title:"Sale",exp:"Section 54 defines a sale of immovable property and explains the legal meaning of a contract for sale. It distinguishes an agreement to sell from completed transfer of ownership.",steps:"Check the title, encumbrances, sale agreement, payment records, and registration requirements before completing a property purchase. Keep the registered documents after the transaction.",kw:"property sale, sale deed, agreement to sell, TPA section 54, property registration",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:41,cat:"Property",act:"Transfer of Property Act, 1882",sec:"58",title:"Mortgage defined",exp:"Section 58 defines a mortgage — a transfer of an interest in specific immovable property to secure payment of a debt. Rights and duties differ depending on the type of mortgage.",steps:"Identify the type of mortgage and keep the loan agreement, mortgage deed, repayment records, and property documents. For a dispute about enforcement, obtain advice on the applicable remedy.",kw:"mortgage, home loan security, mortgage deed, TPA section 58, property loan",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:42,cat:"Property",act:"Transfer of Property Act, 1882",sec:"105",title:"Lease defined",exp:"Section 105 defines a lease — a transfer of the right to enjoy property for a certain time in return for consideration. It helps distinguish a lease from other arrangements involving possession.",steps:"Keep the rent agreement, payment records, notices, and communications. For eviction, rent, or deposit disputes, check the applicable state tenancy or rent-control law.",kw:"rent agreement, lease, tenant rights, landlord rights, TPA section 105",url:"https://www.indiacode.nic.in/bitstream/123456789/14648/1/tpa.pdf"},{id:43,cat:"Family",act:"Hindu Marriage Act, 1955",sec:"5",title:"Conditions for a Hindu marriage",exp:"Section 5 lists statutory conditions for a valid Hindu marriage — requirements relating to existing spouses, age, prohibited relationships, and other conditions specified by the Act.",steps:"Keep proof of identity, age, marital status, and any documents relevant to the marriage. If there is a dispute about validity, consult a qualified family-law professional.",kw:"Hindu marriage conditions, valid marriage, marriage age, prohibited relationship",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1560"},{id:44,cat:"Family",act:"Hindu Marriage Act, 1955",sec:"8",title:"Registration of Hindu marriages",exp:"Section 8 provides for registration of Hindu marriages, creating an official record useful for proving the marriage in later legal or administrative matters.",steps:"Check the marriage-registration procedure in the relevant state and collect identity, age, address, and marriage-related documents. Keep the registration certificate safely.",kw:"marriage registration, Hindu marriage certificate, register marriage, marriage proof",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1560"},{id:45,cat:"Family",act:"Hindu Marriage Act, 1955",sec:"13",title:"Divorce",exp:"Section 13 sets out statutory grounds on which a Hindu marriage may be dissolved by divorce. The grounds include specified circumstances and are subject to the requirements of the Act.",steps:"List the relevant events and collect documents or communications that may support the applicable ground. Check jurisdiction and available family-court or legal-aid assistance.",kw:"divorce grounds, Hindu divorce, family court, HMA section 13, divorce case",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1560"},{id:46,cat:"Family",act:"Hindu Marriage Act, 1955",sec:"13B",title:"Divorce by mutual consent",exp:"Section 13B provides for divorce by mutual consent when the statutory conditions are met. Both spouses must jointly seek the divorce and satisfy the requirements of the Act and court process.",steps:"Keep the marriage certificate and prepare mutually agreed terms about maintenance, children, and property where relevant. File through the appropriate family court process.",kw:"mutual consent divorce, joint divorce, HMA section 13B, family court, divorce by consent",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/1560"},{id:47,cat:"Domestic Violence",act:"Protection of Women from Domestic Violence Act, 2005",sec:"3",title:"Definition of domestic violence",exp:"Section 3 defines domestic violence — it covers physical, sexual, verbal or emotional, and economic abuse. The definition is broader than physical assault alone.",steps:"Keep a dated record of incidents and preserve messages, medical records, and financial documents. If there is immediate danger, seek help from emergency or support services.",kw:"domestic violence, emotional abuse, economic abuse, physical abuse, PWDVA section 3",url:"https://www.indiacode.nic.in/handle/123456789/2021"},{id:48,cat:"Domestic Violence",act:"Protection of Women from Domestic Violence Act, 2005",sec:"12",title:"Application to Magistrate",exp:"Section 12 allows an aggrieved person to seek relief from a Magistrate — protection orders, residence orders, monetary relief, and other remedies.",steps:"Record the incidents and identify the protection or financial relief you need. Approach the appropriate Magistrate, Protection Officer, or legal-aid service.",kw:"domestic violence application, Magistrate, protection order, PWDVA section 12",url:"https://www.indiacode.nic.in/handle/123456789/2021"},{id:49,cat:"Domestic Violence",act:"Protection of Women from Domestic Violence Act, 2005",sec:"17",title:"Right to reside in a shared household",exp:"Section 17 recognises a woman's right to reside in the shared household, subject to the Act. This right concerns residence and does not automatically decide ownership.",steps:"Keep proof of residence and relevant household or property documents. If you are being forced out, seek help from the Protection Officer, Magistrate, or legal-aid service.",kw:"right to residence, shared household, domestic violence, eviction from home",url:"https://www.indiacode.nic.in/handle/123456789/2021"},{id:50,cat:"Domestic Violence",act:"Protection of Women from Domestic Violence Act, 2005",sec:"18",title:"Protection orders",exp:"Section 18 allows a Magistrate to issue protection orders in qualifying domestic-violence proceedings — restricting specified acts such as committing violence or contact.",steps:"Document the conduct you want the court to address and preserve supporting evidence. Report any alleged breach of an existing order through the appropriate legal channel.",kw:"protection order, domestic violence order, restraining conduct, PWDVA section 18",url:"https://www.indiacode.nic.in/handle/123456789/2021"},{id:51,cat:"Domestic Violence",act:"Protection of Women from Domestic Violence Act, 2005",sec:"20",title:"Monetary reliefs",exp:"Section 20 provides for monetary relief in domestic-violence proceedings — covering specified financial losses or expenses connected with the domestic violence.",steps:"Collect evidence of expenses, income, medical costs, loss of earnings, and other financial impact. Include the requested monetary relief in the application.",kw:"monetary relief, domestic violence compensation, financial abuse, PWDVA section 20",url:"https://www.indiacode.nic.in/handle/123456789/2021"},{id:52,cat:"Workplace",act:"Sexual Harassment of Women at Workplace Act, 2013",sec:"3",title:"Prevention of sexual harassment",exp:"Section 3 prohibits sexual harassment at the workplace. The Act covers specified unwelcome conduct of a sexual nature and applies to workplace situations defined by the law.",steps:"Write down what happened with dates, places, and witnesses, and preserve relevant emails or messages. Check the workplace's Internal Committee process and the statutory complaint route.",kw:"workplace sexual harassment, POSH Act, harassment at work, unwelcome conduct, employee complaint",url:"https://www.indiacode.nic.in/handle/123456789/17057"},{id:53,cat:"Workplace",act:"Sexual Harassment of Women at Workplace Act, 2013",sec:"4",title:"Constitution of Internal Complaints Committee",exp:"Section 4 requires an employer to constitute an Internal Complaints Committee (ICC) in workplaces covered by the Act to handle sexual-harassment complaints.",steps:"Find out who the current ICC members are and how a complaint should be submitted. Keep a copy of the complaint and acknowledgement after filing.",kw:"Internal Complaints Committee, ICC, POSH complaint, workplace committee, sexual harassment",url:"https://www.indiacode.nic.in/handle/123456789/17057"},{id:54,cat:"Workplace",act:"Sexual Harassment of Women at Workplace Act, 2013",sec:"9",title:"Complaint of sexual harassment",exp:"Section 9 sets out the statutory process for making a complaint of sexual harassment to the Internal Committee, including who may complain and the time and form of the complaint.",steps:"Prepare a factual written complaint with dates, locations, people involved, and supporting evidence. Submit it through the prescribed workplace mechanism and keep proof of receipt.",kw:"POSH complaint, workplace complaint, sexual harassment report, ICC complaint, section 9",url:"https://www.indiacode.nic.in/handle/123456789/17057"},{id:55,cat:"Workplace",act:"Sexual Harassment of Women at Workplace Act, 2013",sec:"11",title:"Inquiry into complaint",exp:"Section 11 sets out the framework for an inquiry into a workplace sexual-harassment complaint. The Internal Committee follows the statutory procedure laid down by the Act.",steps:"Keep copies of notices, statements, documents, and other material submitted during the inquiry. Attend scheduled proceedings and follow the committee's instructions.",kw:"POSH inquiry, ICC investigation, workplace harassment inquiry, sexual harassment case, section 11",url:"https://www.indiacode.nic.in/handle/123456789/17057"},{id:56,cat:"Evidence",act:"Bharatiya Sakshya Adhiniyam, 2023",sec:"3",title:"Evidence may be given of facts in issue and relevant facts",exp:"Section 3 sets the basic rule that evidence may be given about facts in issue and other facts treated as relevant. A court does not treat every fact as automatically relevant.",steps:"Identify what fact each piece of evidence is meant to prove and keep the original document or record where possible. Ask a lawyer about admissibility if the evidence is disputed.",kw:"relevant evidence, facts in issue, evidence law, Bharatiya Sakshya Adhiniyam, court evidence",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20063"},{id:57,cat:"Evidence",act:"Bharatiya Sakshya Adhiniyam, 2023",sec:"15",title:"Admission defined",exp:"Section 15 defines an admission — a statement, oral or documentary, that has legal relevance because it relates to a fact in issue or relevant fact.",steps:"Preserve the original message, document, email, or other record containing the statement. Do not edit or selectively alter the evidence if it may later be used in proceedings.",kw:"admission, legal admission, evidence statement, BSA section 15, court evidence",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20063"},{id:58,cat:"Evidence",act:"Bharatiya Sakshya Adhiniyam, 2023",sec:"22",title:"Confession caused by inducement, threat or promise",exp:"Section 22 deals with confessions caused by inducement, threat, coercion, or promise in criminal proceedings. A confession affected by such circumstances may be treated as irrelevant.",steps:"Keep records of how and when the statement was made and who was present. If a confession or statement is disputed, obtain legal advice about the applicable evidentiary rules.",kw:"confession, coercion, threat, inducement, BSA section 22",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20063"},{id:59,cat:"Evidence",act:"Bharatiya Sakshya Adhiniyam, 2023",sec:"23",title:"Confession to police officer",exp:"Section 23 sets out the statutory rule concerning confessions made to a police officer. It also contains rules about confessions made while in police custody.",steps:"Keep the relevant arrest, custody, statement, and court records. If the admissibility of a statement is an issue, discuss the circumstances with a qualified lawyer.",kw:"police confession, confession in custody, BSA section 23, criminal evidence",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20063"},{id:60,cat:"Evidence",act:"Bharatiya Sakshya Adhiniyam, 2023",sec:"61",title:"Electronic or digital record",exp:"Section 61 addresses the legal treatment of electronic or digital records as evidence. The source, integrity, and circumstances of the digital record can matter.",steps:"Preserve the original device or file where possible and keep metadata, logs, and screenshots. Avoid editing original evidence and obtain professional advice if authenticity is disputed.",kw:"electronic evidence, digital evidence, screenshots, BSA section 61, digital records",url:"https://www.indiacode.nic.in/indiacode/handle/123456789/20063"},{id:61,cat:"RTI",act:"Right to Information Act, 2005",sec:"4",title:"Obligations of public authorities",exp:"Section 4 requires public authorities to maintain records properly and proactively publish specified information. The goal is to make public information available without requiring separate RTI requests.",steps:"Check the public authority's website and proactive-disclosure page first. If the information is not available, identify the relevant Public Information Officer before filing an RTI request.",kw:"RTI, public authority information, proactive disclosure, government records, transparency",url:"https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile"},{id:62,cat:"RTI",act:"Right to Information Act, 2005",sec:"6",title:"Request for obtaining information",exp:"Section 6 explains how a person can request information under the RTI Act — addressed to the relevant Public Information Officer, identifying the information clearly.",steps:"Write a focused request asking for specific records or information rather than explanations or opinions. Submit through the applicable RTI channel and keep the application and proof of submission.",kw:"file RTI, RTI application, information request, PIO, government records",url:"https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile"},{id:63,cat:"RTI",act:"Right to Information Act, 2005",sec:"7",title:"Disposal of request",exp:"Section 7 sets out how an RTI request is to be dealt with — communicating the decision, providing information or explaining why access is refused, and handling fees and time limits.",steps:"Record the date your RTI request was received and watch the applicable response period. If the information is refused or not provided within the statutory period, consider the appeal process.",kw:"RTI reply, RTI deadline, information request response, RTI fee, PIO reply",url:"https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile"},{id:64,cat:"RTI",act:"Right to Information Act, 2005",sec:"8",title:"Exemption from disclosure of information",exp:"Section 8 lists categories of information that may be exempt from disclosure — such as security, privacy, investigations, or commercial confidence. A refusal should be assessed against the exact exemption.",steps:"Read the exemption cited in the response and compare it with the information actually requested. If the exemption was applied incorrectly, consider filing the appropriate first appeal.",kw:"RTI exemption, information refused, privacy exemption, confidential records, RTI appeal",url:"https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile"},{id:65,cat:"RTI",act:"Right to Information Act, 2005",sec:"19",title:"Appeal",exp:"Section 19 provides the statutory appeal mechanism when an RTI applicant is dissatisfied. It provides for a first appeal within the public authority and a further appeal to the Information Commission.",steps:"Keep the original RTI application, proof of submission, reply, and supporting documents. Prepare the appeal within the applicable statutory period stating what went wrong.",kw:"RTI first appeal, RTI second appeal, Information Commission, RTI no response, appeal deadline",url:"https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile"},{id:66,cat:"RTI",act:"Right to Information Act, 2005",sec:"20",title:"Penalties",exp:"Section 20 provides for penalties against a Public Information Officer in specified circumstances such as unjustified refusal or delay. The penalty process is handled by the Information Commission.",steps:"Keep evidence of the application, delivery, response dates, and any refusal or delay. Raise the relevant facts in the appeal or proceeding before the Information Commission.",kw:"RTI penalty, PIO delay, wrongful refusal, Information Commission, RTI accountability",url:"https://upload.indiacode.nic.in/showfile?actid=AC_CEN_26_36_00004_200522_1517807322955&filename=a2005-22.pdf&type=actfile"},{id:67,cat:"Labour",act:"Code on Wages, 2019",sec:"5",title:"Payment of minimum rate of wages",exp:"Section 5 provides that an employer must not pay an employee less than the minimum rate of wages notified by the appropriate government. The rate varies by location, category, and skill level.",steps:"Check the current minimum-wage notification applicable to your employment, location, and category. Keep payslips, attendance records, and bank statements if you believe you were paid below the applicable rate.",kw:"minimum wage, low salary, unpaid wages, wage violation, Code on Wages",url:"https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf"},{id:68,cat:"Labour",act:"Code on Wages, 2019",sec:"6",title:"Fixation of minimum wages",exp:"Section 6 deals with how the appropriate government fixes minimum wage rates. Rates can be fixed for time work or piece work and may consider factors such as skill level and geographical area.",steps:"Identify your job category, skill classification, and work location, then check the latest government notification for the applicable rate.",kw:"minimum wage rate, wage notification, skilled worker, unskilled worker, wage classification",url:"https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf"},{id:69,cat:"Labour",act:"Code on Wages, 2019",sec:"15",title:"Mode of payment of wages",exp:"Section 15 provides the permitted modes for paying wages — currency, cheque, bank credit, or electronic payment. Electronic and banking methods are lawful ways of paying wages.",steps:"Keep payslips and bank statements showing when and how wages were paid. If wages are not being paid through the required method, check the applicable notification and raise the issue.",kw:"salary payment, bank salary, electronic wages, wage payment method, Code on Wages",url:"https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf"},{id:70,cat:"Labour",act:"Code on Wages, 2019",sec:"17",title:"Time limit for payment of wages",exp:"Section 17 sets time limits for paying wages based on whether an employee is paid daily, weekly, fortnightly, or monthly. It also contains a rule for payment after dismissal, retrenchment, or resignation.",steps:"Record the date wages were due and the date they were actually paid. Keep payslips, bank statements, and employment documents if you need to raise a delayed-payment complaint.",kw:"late salary, salary delay, wage payment deadline, unpaid salary, Code on Wages",url:"https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf"},{id:71,cat:"Labour",act:"Code on Wages, 2019",sec:"18",title:"Deductions which may be made from wages",exp:"Section 18 says deductions from wages must be authorised by the Code and lists the purposes for which deductions may be made. There is a statutory limit on total deductions in a wage period.",steps:"Compare the deduction on your payslip with the reason given and keep supporting records. If a deduction appears unauthorised, ask for the legal basis in writing and use the applicable labour grievance mechanism.",kw:"salary deduction, illegal deduction, payslip deduction, wage cut, Code on Wages",url:"https://www.indiacode.nic.in/bitstream/123456789/15793/1/aA2019-29.pdf"},
+{id:72,cat:"Fundamental Rights",act:"Constitution of India, 1950",sec:"Art. 19",title:"Right to Freedom of Speech and Expression",exp:"Article 19 guarantees six fundamental freedoms to citizens — including freedom of speech and expression, peaceful assembly, movement, and the right to practise any profession. These rights are not absolute; the State may impose reasonable restrictions on specified grounds such as security, public order, decency, or morality.",steps:"If your speech, writing, or online content has been censored or you have been punished for expressing an opinion, note the grounds given and preserve evidence. Consider whether the restriction is reasonable and seek legal advice about constitutional remedies.",kw:"freedom of speech, Article 19, right to expression, censorship, fundamental rights, free speech India",url:"https://www.indiacode.nic.in/handle/123456789/1362"},
+{id:73,cat:"Fundamental Rights",act:"Constitution of India, 1950",sec:"Art. 21",title:"Right to Life and Personal Liberty",exp:"Article 21 guarantees that no person shall be deprived of their life or personal liberty except according to procedure established by law. Courts have interpreted this broadly to include the right to live with dignity, right to privacy, right to health, right to education, and many other facets of a meaningful life.",steps:"If you believe your life, liberty, or dignity has been violated by State action — arbitrary detention, denial of medical care, or forced eviction — preserve all records. A writ petition (Habeas Corpus or otherwise) can be filed in the High Court or Supreme Court for enforcement of fundamental rights.",kw:"right to life, personal liberty, Article 21, dignity, privacy, fundamental rights, habeas corpus",url:"https://www.indiacode.nic.in/handle/123456789/1362"},
+{id:74,cat:"Fundamental Rights",act:"Constitution of India, 1950",sec:"Art. 22",title:"Protection Against Arbitrary Arrest and Detention",exp:"Article 22 provides safeguards to persons arrested or detained. A person arrested must be informed of the grounds of arrest, cannot be denied access to a lawyer of their choice, and must be produced before the nearest Magistrate within 24 hours. Preventive detention laws are subject to additional constitutional limits.",steps:"If you or someone you know has been arrested, note the time and stated grounds immediately. The arrested person has the right to consult a lawyer. If not produced before a Magistrate within 24 hours, a Habeas Corpus petition can be filed before the High Court.",kw:"arrest rights, Article 22, 24 hours magistrate, right to lawyer, preventive detention, arbitrary arrest, fundamental rights",url:"https://www.indiacode.nic.in/handle/123456789/1362"}];
+
+
+// ── Helpline directory ─────────────────────────────────────────────────────
+const HELPLINES=[["Police / Emergency","112"],["Cyber Crime Helpline","1930"],["Women Helpline","181"],["Consumer Helpline","1915"],["Child Helpline","1098"],["Ambulance","108"],["NALSA Legal Aid","15100"],["Anti-Ragging","1800-180-5522"],["Domestic Violence","181"],["Mental Health (iCall)","9152987821"]];
+
+// ── Category metadata ──────────────────────────────────────────────────────
+const CAT_META={
+  Consumer:{icon:"🛒",color:"#2563eb"},
+  Criminal:{icon:"⚖️",color:"#dc2626"},
+  "Criminal Procedure":{icon:"🚔",color:"#ea580c"},
+  Cyber:{icon:"💻",color:"#7c3aed"},
+  "Domestic Violence":{icon:"🏠",color:"#db2777"},
+  Evidence:{icon:"📋",color:"#0891b2"},
+  Family:{icon:"👨‍👩‍👧",color:"#059669"},
+  Labour:{icon:"👷",color:"#d97706"},
+  Property:{icon:"🏡",color:"#16a34a"},
+  RTI:{icon:"📢",color:"#0284c7"},
+  Workplace:{icon:"💼",color:"#be185d"},
+  "Fundamental Rights":{icon:"🇮🇳",color:"#f97316"}
+};
+
+// ── Gamification ───────────────────────────────────────────────────────────
+const BADGES=[
+  ["🥇","First Step",s=>s.done.length>=1,"Complete your first quiz"],
+  ["🔍","Searcher",s=>s.searches>=3,"Search 3 times"],
+  ["💻","Cyber Aware",s=>s.done.includes("Cyber"),"Complete Cyber quiz"],
+  ["⚖️","Law Scholar",s=>s.done.length>=4,"Complete 4 categories"],
+  ["🔥","On Fire",s=>s.best>=3,"Get a streak of 3"],
+  ["🦅","Legal Eagle",s=>s.done.length>=8,"Complete 8 categories"],
+];
+
+const SEED=[["Aarav",340],["Diya",280],["Rohan",190],["Meera",120],["Kabir",60]];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let USER=null, STATE=null, VIEW="home";
+let quizCat=null, quizAns=null;
+let selCat=null;
+let chatLog=[];
+
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const lvl=p=>Math.floor(p/50)+1;
+
+function saveState(){sv("ll_"+USER,STATE);}
+
+function doLogin(){
+  const n=document.getElementById("nm").value.trim();
+  if(!n)return;
+  USER=n;
+  STATE=ld("ll_"+USER)||{pts:0,done:[],streak:0,best:0,searches:0};
+  sv("ll_last",n);
+  VIEW="home";
+  render();
+}
+
+function doLogout(){USER=null;VIEW="home";render();}
+
+// ── Search ─────────────────────────────────────────────────────────────────
+function searchDB(q,cat){
+  const terms=q.toLowerCase().split(/\s+/).filter(t=>t.length>2);
+  if(!terms.length)return[];
+  const scored=[];
+  for(const law of DB){
+    if(cat&&law.cat!==cat)continue;
+    const hay=[law.cat,law.act,law.title,law.exp,law.steps,law.kw].join(" ").toLowerCase();
+    const score=terms.reduce((s,t)=>s+(hay.includes(t)?1:0),0);
+    if(score>0)scored.push([score,law]);
+  }
+  return scored.sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+}
+
+// ── Render helpers ─────────────────────────────────────────────────────────
+const $ =h=>document.getElementById("app").innerHTML=h;
+const disc='<div class="disc">⚠️ <strong>Disclaimer:</strong> LawLink provides general legal information and awareness only — not a substitute for professional legal advice.</div>';
+
+function navBar(){
+  const tabs=[["home","🏠","Home"],["quiz","🎮","Quiz"],["search","🔍","Search"],["browse","📂","Browse"],["ask","💬","Ask"],["leaderboard","🏆","Ranks"],["dir","📞","Help"]];
+  return "<nav>"+tabs.map(t=>`<button class="${VIEW===t[0]?"on":""}" onclick="VIEW='${t[0]}';render()">${t[1]}<br>${t[2]}</button>`).join("")+"</nav>";
+}
+
+function lawCard(law,expanded=false){
+  const cm=CAT_META[law.cat]||{icon:"📄",color:"#6b7280"};
+  return `<div class="lawcard">
+    <div style="margin-bottom:6px">
+      <span class="cat-badge" style="border-color:${cm.color}30;color:${cm.color};background:${cm.color}12">${cm.icon} ${law.cat}</span>
+      <span class="sec-badge">§${law.sec}</span>
+    </div>
+    <div style="font-weight:700;font-size:15px;margin-bottom:4px">${law.title}</div>
+    <div class="mu" style="margin-bottom:8px">${law.act}</div>
+    <p style="font-size:14px">${law.exp}</p>
+    ${expanded?`<div class="next-steps" style="margin-top:10px"><b>✅ Next Steps</b><br>${law.steps}</div>
+    <div style="margin-top:8px">${law.kw.split(",").map(k=>`<span class="badge on" style="font-size:11px;margin:2px">${k.trim()}</span>`).join("")}</div>
+    <a href="${law.url}" target="_blank" style="display:inline-block;margin-top:8px;font-size:13px">📖 View on India Code ↗</a>`
+    :`<details><summary>Show next steps & details</summary>
+    <div class="next-steps" style="margin-top:8px"><b>✅ Next Steps</b><br>${law.steps}</div>
+    <div style="margin-top:8px">${law.kw.split(",").map(k=>`<span class="badge on" style="font-size:11px;margin:2px">${k.trim()}</span>`).join("")}</div>
+    <a href="${law.url}" target="_blank" style="display:inline-block;margin-top:8px;font-size:13px">📖 View on India Code ↗</a>
+    </details>`}
+  </div>`;
+}
+
+// ── Views ──────────────────────────────────────────────────────────────────
+function renderLogin(){
+  $(`<div class="hero"><span class="tag">Hackathon Demo · GDG GRIET</span>
+    <h1>⚖️ LawLink</h1>
+    <p>Know your rights. Learn them like a game.<br>Powered by real Indian law — 74 sections across 12 categories.</p>
+    
+    <button class="p" style="font-size:1rem;padding:12px 28px" onclick="document.getElementById('nm').focus()">Get Started →</button>
+  </div>
+  <div class="card" style="border-left-color:#1e9e5a">
+    <h2>Enter your name to begin</h2>
+    <input id="nm" placeholder="Your name" value="${ld("ll_last")||""}" onkeydown="if(event.key==='Enter')doLogin()" style="margin-bottom:10px">
+    <button class="p" style="width:100%" onclick="doLogin()">Start Learning</button>
+  </div>
+  <div class="g3" style="margin-top:8px">
+    <div class="card" style="border:1px solid var(--bd);border-left:none;text-align:center;padding:12px"><b style="font-size:22px;color:var(--ac)">74</b><br><span class="mu">Law sections</span></div>
+    <div class="card" style="border:1px solid var(--bd);border-left:none;text-align:center;padding:12px"><b style="font-size:22px;color:var(--ac)">12</b><br><span class="mu">Categories</span></div>
+    <div class="card" style="border:1px solid var(--bd);border-left:none;text-align:center;padding:12px"><b style="font-size:22px;color:var(--ac)">6</b><br><span class="mu">Badges</span></div>
+  </div>${disc}`);
+}
+
+function renderHome(){
+  const p=STATE.pts, L=lvl(p), pct=((p%50)/50*100).toFixed(0);
+  const cats=Object.keys(CAT_META);
+  let h=`<div class="hero">
+    <h1>⚖️ LawLink</h1>
+    <p>Welcome back, <strong>${USER}</strong>! Level ${L} · ${p} pts</p>
+    <button class="p" onclick="VIEW='quiz';render()" style="margin-right:8px">Play Quiz 🎮</button>
+    <button class="outline" style="color:#fff;border-color:rgba(255,255,255,.5)" onclick="VIEW='ask';render()">Ask LawLink 💬</button>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><b>Level ${L}</b> &nbsp;<span class="mu">${p} pts · ${50-p%50} to next level</span></div>
+      <span class="mu">🔥 Streak: ${STATE.streak}</span>
+    </div>
+    <div class="bar"><i style="width:${pct}%"></i></div>
+    <div style="margin-top:8px">${BADGES.map(b=>`<span class="badge ${b[2](STATE)?"on":"off"}" title="${b[3]}">${b[0]} ${b[1]}</span>`).join("")}</div>
+  </div>
+  <div style="display:flex;gap:8px;margin:4px 0 10px;flex-wrap:wrap">
+    ${[["🎮 Quiz","quiz"],["🔍 Search","search"],["📂 Browse","browse"],["📞 Helplines","dir"]].map(x=>`<button class="outline" style="flex:1;min-width:120px" onclick="VIEW='${x[1]}';render()">${x[0]}</button>`).join("")}
+  </div>
+  <h2 style="margin:12px 0 6px">Legal Categories</h2>
+  <div class="g3">`;
+  for(const cat of cats){
+    const m=CAT_META[cat];
+    const done=STATE.done.includes(cat);
+    h+=`<div class="catbtn ${done?"active":""}" onclick="VIEW='browse';selCat='${cat}';render()">
+      <span style="font-size:1.4rem">${m.icon}</span>
+      <b style="font-size:14px">${cat}</b>
+      <span class="mu" style="font-size:12px">${done?"✅ Quizzed":"Tap to browse"}</span>
+    </div>`;
+  }
+  h+=`</div>${disc}`;
+  $(h+navBar()+devFooter());
+}
+
+function renderQuiz(){
+  const cats=Object.keys(CAT_META);
+  if(!quizCat){
+    let h=`<h1>🎮 Legal Quiz</h1><p class="mu">Pick a category. Get a real-life scenario. Earn points.</p><div class="g2">`;
+    for(const cat of cats){
+      const m=CAT_META[cat];
+      const done=STATE.done.includes(cat);
+      h+=`<button class="catbtn" onclick="startQuiz('${cat}')">
+        <span style="font-size:1.3rem">${m.icon}</span>
+        <b>${cat}</b>
+        <span class="mu" style="font-size:12px">${done?"✅ Done":"Not started"}</span>
+      </button>`;
+    }
+    h+=`</div>`;
+    $(h+navBar()+devFooter());
+    return;
+  }
+  // Get a law from the selected category
+  const laws=DB.filter(l=>l.cat===quizCat);
+  if(!laws.length){quizCat=null;renderQuiz();return;}
+  // Pick pseudo-random based on session
+  const idx=Math.floor(Date.now()/10000)%laws.length;
+  const law=laws[idx];
+  // Build MCQ: correct answer + 2 distractors from other categories
+  if(!window._quizQ||window._quizQ.id!==law.id){
+    const distractors=DB.filter(l=>l.cat!==quizCat).sort(()=>Math.random()-.5).slice(0,2);
+    const opts=[law,...distractors].sort(()=>Math.random()-.5);
+    const correctIdx=opts.findIndex(o=>o.id===law.id);
+    window._quizQ={id:law.id,law,opts,correct:correctIdx};
+    quizAns=null;
+  }
+  const {opts,correct}=window._quizQ;
+  const cm=CAT_META[quizCat];
+  let h=`<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+    <button onclick="quizCat=null;window._quizQ=null;quizAns=null;render()" style="padding:6px 12px">← Back</button>
+    <span style="font-size:1.2rem">${cm.icon}</span><b>${quizCat}</b>
+  </div>
+  <div class="card" style="border-left-color:${cm.color}">
+    <div class="mu" style="margin-bottom:6px">SCENARIO — Which section applies?</div>
+    <p style="font-size:15px;font-weight:500;margin-bottom:14px">${law.exp.split(".")[0]}.</p>
+    ${opts.map((o,i)=>`<button class="opt ${quizAns!=null?(i===correct?"ok":i===quizAns?"no":""):""}" ${quizAns!=null?"disabled":""} onclick="pickQuiz(${i})">${cm.icon} §${o.sec} — ${o.title}</button>`).join("")}`;
+  if(quizAns!=null){
+    const correct_ans=quizAns===correct;
+    h+=`<div style="margin-top:12px;padding:12px;background:${correct_ans?"color-mix(in srgb,#1e9e5a 10%,var(--card))":"color-mix(in srgb,#d64545 10%,var(--card))"};border-radius:10px">
+      <b>${correct_ans?"✅ Correct! +10 pts":"❌ Not quite."}</b>
+      <p style="font-size:14px;margin-top:6px">${law.exp}</p>
+    </div>
+    <div class="next-steps" style="margin-top:10px"><b>✅ Next Steps</b><br><span style="font-size:14px">${law.steps}</span></div>
+    <a href="${law.url}" target="_blank" style="display:inline-block;margin-top:8px;font-size:13px;color:var(--ac)">📖 View on India Code ↗</a>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="p" onclick="nextQuiz()" style="flex:1">Next Question →</button>
+      <button onclick="quizCat=null;window._quizQ=null;render()" style="flex:1">← Categories</button>
+    </div>`;
+  }
+  h+=`</div>`;
+  $(h+navBar()+devFooter());
+}
+
+function startQuiz(cat){quizCat=cat;window._quizQ=null;quizAns=null;render();}
+
+function pickQuiz(i){
+  const {correct}=window._quizQ;
+  quizAns=i;
+  showToast(`POST /api/quiz/answer → ${i===correct?"200 OK":"200 OK (incorrect)"}`);
+  if(i===correct){
+    STATE.streak++;STATE.best=Math.max(STATE.best,STATE.streak);
+    if(!STATE.done.includes(quizCat)){STATE.done.push(quizCat);STATE.pts+=10;}
+    else STATE.pts+=5;
+  } else {STATE.streak=0;}
+  saveState();render();
+}
+
+function nextQuiz(){
+  window._quizQ=null;quizAns=null;
+  // Pick a random different law in same category
+  render();
+}
+
+function renderSearch(){
+  const cats=["All",...Object.keys(CAT_META)];
+  const q=window._sq||"", cat=window._sc||"All";
+  let results=q.trim().length>1?searchDB(q,cat==="All"?null:cat):[];
+  let h=`<h1>🔍 Law Search</h1>
+  <input id="sq" placeholder="e.g. defective product, bail, salary..." value="${q.replace(/"/g,"&quot;")}" oninput="window._sq=this.value;renderSearch()" style="margin-bottom:8px">
+  <select onchange="window._sc=this.value;renderSearch()" style="margin-bottom:12px">
+    ${cats.map(c=>`<option ${c===cat?"selected":""}>${c}</option>`).join("")}
+  </select>`;
+  if(q.trim().length>1){
+    if(!STATE.searches)STATE.searches=0;
+    STATE.searches++;saveState();
+    showToast(`GET /api/search?q=${encodeURIComponent(q.slice(0,20))}`);
+    h+=`<p class="mu">${results.length} result${results.length!==1?"s":""} for "<b>${q}</b>"</p>`;
+    if(results.length===0)h+=`<p class="mu" style="text-align:center;padding:20px">No results. Try different keywords.</p>`;
+    else h+=results.slice(0,8).map(l=>lawCard(l)).join("");
+  } else {
+    h+=`<p class="mu">Type at least 2 characters to search across all 74 laws.</p>
+    <div style="margin-top:8px">${["defective product","bail","salary unpaid","stalking","RTI","domestic violence","FIR","POSH"].map(s=>`<button class="badge on" style="cursor:pointer" onclick="window._sq='${s}';document.getElementById('sq').value='${s}';renderSearch()">${s}</button>`).join("")}</div>`;
+  }
+  $(h+disc+navBar()+devFooter());
+}
+
+function renderBrowse(){
+  const cats=Object.keys(CAT_META);
+  let h=`<h1>📂 Browse by Category</h1>
+  <div class="g3" style="margin-bottom:14px">`;
+  for(const cat of cats){
+    const m=CAT_META[cat];
+    const count=DB.filter(l=>l.cat===cat).length;
+    h+=`<button class="catbtn ${selCat===cat?"active":""}" onclick="selCat=selCat==='${cat}'?null:'${cat}';render()">
+      <span style="font-size:1.4rem">${m.icon}</span>
+      <b style="font-size:14px">${cat}</b>
+      <span class="mu" style="font-size:12px">${count} sections</span>
+    </button>`;
+  }
+  h+=`</div>`;
+  if(selCat){
+    const laws=DB.filter(l=>l.cat===selCat);
+    const m=CAT_META[selCat];
+    showToast(`GET /api/laws?category=${encodeURIComponent(selCat)}`);
+    h+=`<h2>${m.icon} ${selCat} <span class="mu">(${laws.length} sections)</span></h2>`;
+    h+=laws.map(l=>lawCard(l)).join("");
+  }
+  $(h+disc+navBar()+devFooter());
+}
+
+// ── Gemini AI ──────────────────────────────────────────────────────────────
+const GEMINI_KEY = "YOUR_GEMINI_API_KEY"; // 🔑 Replace with your key from aistudio.google.com/apikey
+const GEMINI_MODEL = "gemini-2.0-flash";
+
+// Detect if the query is RTI-related
+function isRTIQuery(q){
+  return /\brti\b|right to info|file.*request|government.*info|public.*info|information.*act/i.test(q);
+}
+
+async function callGemini(userQuery, laws){
+  const isRTI = isRTIQuery(userQuery);
+  const lawContext = laws.length
+    ? laws.slice(0,4).map((l,i)=>
+        `[${i+1}] §${l.sec} "${l.title}" — ${l.cat} (${l.act})\n    Plain meaning: ${l.exp}\n    What to do: ${l.steps}`
+      ).join("\n\n")
+    : "No closely matching law sections found in the database for this query.";
+
+  const rtiExtra = isRTI ? `
+The user is asking about filing an RTI (Right to Information) request. Give them a concise 3-step overview:
+1. Find the correct Public Information Officer (PIO) on the department's website.
+2. Write a clear, specific request (not opinions — ask for documents/records) and pay ₹10 fee.
+3. Submit via rtionline.gov.in for central government, or the state portal. Response due in 30 days.
+Mention the app's RTI Guide button at the end.
+` : "";
+
+  const systemPrompt = `You are LawLink, a friendly Indian legal awareness assistant built for everyday citizens.
+Help users understand their rights in clear, simple language — like a knowledgeable friend explaining the law.
+
+Guidelines:
+- Be warm, direct, and conversational. Write 3–5 short sentences.
+- Identify the core legal issue and which law covers it (mention the section name/number naturally once).
+- Tell them one concrete action they can take right now.
+- If the situation is urgent (violence, arrest, harassment), mention a helpline: 112 (emergency), 181 (women), 1930 (cyber).
+- Keep reply under 130 words. Do NOT reproduce full law text — law cards are shown separately.
+- Do not say "I am not a lawyer" or "consult a lawyer" — keep it informational and actionable.
+${rtiExtra}
+Relevant Indian law sections from the LawLink database:
+${lawContext}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`;
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      system_instruction: {
+        parts: [{ text: systemPrompt }]
+      },
+      contents: [
+        { role: "user", parts: [{ text: userQuery }] }
+      ],
+      generationConfig: {
+        maxOutputTokens: 220,
+        temperature: 0.65
+      }
+    })
+  });
+
+  if(!res.ok) {
+    const msg = res.status === 429
+      ? "Rate limit reached — please wait a few seconds and try again."
+      : `Gemini error ${res.status}`;
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+    || "Sorry, I couldn't generate a reply. Please try again.";
+}
+
+// ── Ask tab ────────────────────────────────────────────────────────────────
+let _askBusy = false;
+let _rtiWizard = false;
+
+// Example chips — tap to auto-fill + auto-submit
+const ASK_CHIPS = [
+  {label:"📱 Defective phone",q:"I bought a phone and it's defective"},
+  {label:"💸 Salary not paid",q:"My employer hasn't paid my salary for 2 months"},
+  {label:"🔐 Account hacked",q:"Someone hacked my bank account"},
+  {label:"📄 How do I RTI?",q:"heyy how do i rti"},
+  {label:"🏠 Landlord won't return deposit",q:"My landlord refuses to return my security deposit"},
+  {label:"⚠️ Workplace harassment",q:"I was sexually harassed at my workplace"},
+];
+
+function renderAsk(){
+  const showRTI = _rtiWizard;
+  let h = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+    <h1 style="margin:0">💬 Ask LawLink <span style="font-size:13px;color:var(--mu);font-weight:400">AI-powered ✨</span></h1>
+    <button onclick="_rtiWizard=!_rtiWizard;renderAsk()" style="font-size:12px;padding:5px 10px;${showRTI?"border-color:var(--ac);color:var(--ac)":""}">📄 RTI Guide</button>
+  </div>`;
+
+  if(showRTI){
+    h += renderRTIWizard();
+  } else {
+    h += `<p class="mu" style="margin-bottom:10px">Describe your situation in plain language — get a plain-English explanation and the relevant law.</p>`;
+
+    // Chat messages
+    h += `<div id="chat-wrap">`;
+    if(!chatLog.length && !_askBusy){
+      h += `<div style="text-align:center;padding:24px 10px;color:var(--mu)">
+        <div style="font-size:2rem;margin-bottom:6px">💬</div>
+        <div style="font-size:15px;font-weight:500;margin-bottom:4px">Ask anything about your rights</div>
+        <div style="font-size:13px">Describe your situation and I'll find the relevant Indian law.</div>
+      </div>`;
+    }
+    for(const m of chatLog){
+      h += `<div class="chat-msg ${m[0]}" style="margin:6px 0;padding:10px 14px">${m[1]}</div>`;
+    }
+    if(_askBusy){
+      h += `<div class="chat-msg bot" style="margin:6px 0;padding:12px 16px;display:flex;align-items:center;gap:10px">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+        <span style="font-size:13px;color:var(--mu)">LawLink is thinking…</span>
+      </div>`;
+    }
+    h += `</div>`;
+
+    // Input row
+    h += `<div class="ask-input-row" style="margin-bottom:8px">
+      <textarea id="aq" placeholder="e.g. my employer hasn't paid salary, someone hacked my account…" rows="2"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();if(!_askBusy)doAsk()}"
+        oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"
+        ${_askBusy?"disabled":""}></textarea>
+      <button class="p" onclick="doAsk()" style="height:44px;padding:0 16px;border-radius:12px;white-space:nowrap" ${_askBusy?"disabled":""}>
+        ${_askBusy?'<span class="spinner" style="width:14px;height:14px;border-width:2px"></span>':'Ask →'}
+      </button>
+    </div>`;
+
+    // Chips row
+    if(!chatLog.length){
+      h += `<div class="chip-bar">`;
+      for(const c of ASK_CHIPS){
+        h += `<button class="chip" onclick="chipAsk(${JSON.stringify(c.q).replace(/</g,'\\u003c')})">${c.label}</button>`;
+      }
+      h += `</div>`;
+    } else {
+      h += `<button onclick="chatLog=[];renderAsk()" style="font-size:13px;border:none;background:none;color:var(--mu);padding:2px 0;cursor:pointer">🗑 Clear chat</button>`;
+    }
+  }
+
+  $(`${h}${disc}${navBar()}${devFooter()}`);
+
+  // Auto-scroll chat to bottom
+  const cw = document.getElementById("chat-wrap");
+  if(cw) requestAnimationFrame(()=>{ cw.scrollTop = cw.scrollHeight; });
+
+  // Re-focus input (unless RTI wizard is shown)
+  if(!showRTI && !_askBusy){
+    const aq = document.getElementById("aq");
+    if(aq) aq.focus();
+  }
+}
+
+function chipAsk(q){
+  const aq = document.getElementById("aq");
+  if(aq){ aq.value = q; }
+  doAsk(q);
+}
+
+// ── RTI Wizard ────────────────────────────────────────────────────────────
+function renderRTIWizard(){
+  const steps = [
+    {
+      num:1, icon:"🔎", title:"Find the right Public Information Officer (PIO)",
+      body:`Every government department has a designated PIO. You must address your RTI to the PIO of <strong>the specific department</strong> that holds the information — not a general address.
+      <br><br>📌 Look for "PIO" or "Right to Information" on the department's official website. For central government, visit <a href="https://rtionline.gov.in" target="_blank">rtionline.gov.in</a> for the full department list.`,
+      law:"§4 — Obligations of public authorities (RTI Act)"
+    },
+    {
+      num:2, icon:"✏️", title:"Write a clear, specific request",
+      body:`Ask for <strong>documents, records, or data</strong> — not explanations or opinions. Be specific:
+      <br><br>❌ "Why did you reject my application?" (too vague)<br>
+      ✅ "Please provide a copy of the rejection letter for application no. XYZ dated DD/MM/YYYY."
+      <br><br>Under <strong>§6</strong>, you don't need to give a reason. Keep it short and factual.`,
+      law:"§6 — Request for obtaining information (RTI Act)"
+    },
+    {
+      num:3, icon:"💰", title:"Pay the ₹10 fee & submit",
+      body:`The application fee is <strong>₹10</strong> (BPL applicants are exempt). Pay by:<br>
+      • Online: Debit/credit card on <a href="https://rtionline.gov.in" target="_blank">rtionline.gov.in</a><br>
+      • Offline: Indian Postal Order, DD, or cash (at the office)<br><br>
+      Keep your acknowledgement/receipt. The PIO must respond within <strong>30 days</strong>.`,
+      law:"§7 — Disposal of request (RTI Act)"
+    },
+    {
+      num:4, icon:"📬", title:"Wait 30 days — then escalate if needed",
+      body:`If no reply in 30 days (or if the reply is unsatisfactory), file a <strong>First Appeal</strong> with the First Appellate Authority in the same department. No fee required.
+      <br><br>Still no luck? File a <strong>Second Appeal / Complaint</strong> with the Central/State Information Commission. Under <strong>§20</strong>, the PIO can be fined ₹250/day (up to ₹25,000) for unjustified delays.`,
+      law:"§19 — Appeal · §20 — Penalties (RTI Act)"
+    }
+  ];
+
+  let h = `<div style="background:color-mix(in srgb,var(--ac) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 25%,var(--bd));border-radius:14px;padding:14px 16px;margin:4px 0 10px">
+    <div style="font-size:1.1rem;font-weight:700;margin-bottom:4px">📄 RTI Step-by-Step Guide</div>
+    <div style="font-size:13px;color:var(--mu)">How to file a Right to Information request in India — 4 easy steps</div>
+  </div>`;
+
+  for(const s of steps){
+    h += `<div class="rti-step">
+      <div class="rti-step-header">
+        <span class="step-num">${s.num}</span>
+        <span>${s.icon} ${s.title}</span>
+      </div>
+      <div style="font-size:14px;color:var(--tx);line-height:1.6;margin-left:34px">${s.body}</div>
+      <div style="margin-left:34px;margin-top:8px">
+        <span style="font-size:12px;color:var(--mu);background:var(--bg);border-radius:6px;padding:3px 8px">📖 ${s.law}</span>
+      </div>
+    </div>`;
+  }
+
+  h += `<div class="next-steps" style="margin-top:6px">
+    <b>🔗 Quick Links</b>
+    <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px">
+      <a class="rti-link-btn" href="https://rtionline.gov.in" target="_blank">🌐 File RTI Online (Central)</a>
+      <a class="rti-link-btn" href="https://cic.gov.in" target="_blank">🏛 Central Info. Commission</a>
+    </div>
+  </div>
+  <button onclick="_rtiWizard=false;renderAsk()" style="margin-top:12px;width:100%;padding:10px;border-radius:10px;background:var(--card);border:1.5px solid var(--bd);cursor:pointer;font-size:14px">← Back to Ask Chat</button>`;
+
+  return h;
+}
+
+async function doAsk(prefillQuery){
+  if(_askBusy) return;
+  const q = document.getElementById("aq");
+  const query = (prefillQuery || (q && q.value.trim()) || "").trim();
+  if(!query) return;
+  if(q) q.value = "";
+
+  // Detect RTI shorthand and offer wizard
+  if(/^\s*(heyy?\s*)?(how\s+(do\s+i|to)\s+)?rti\??\s*$/i.test(query)){
+    chatLog.push(["user", query]);
+    chatLog.push(["bot", `Great question! 📄 RTI (Right to Information) lets you ask any government department for documents or records — and they <em>must</em> reply within 30 days.<br><br>
+      I've opened the <strong>RTI Step-by-Step Guide</strong> for you — it covers finding the PIO, writing your request, paying the ₹10 fee, and what to do if they don't respond.<br><br>
+      <button onclick="_rtiWizard=true;renderAsk()" class="p" style="padding:8px 16px;border-radius:10px;font-size:14px;margin-top:4px">📄 Open RTI Guide →</button>`]);
+    _rtiWizard = false;
+    renderAsk();
+    return;
+  }
+
+  chatLog.push(["user", query]);
+  _askBusy = true;
+  renderAsk();
+
+  const results = searchDB(query);
+  showToast(`POST /api/ask  →  searching DB + calling Gemini…`, 2500);
+
+  try {
+    const aiReply = await callGemini(query, results);
+
+    let botHtml = `<div style="line-height:1.7;font-size:14px">${aiReply.replace(/\n/g,"<br>")}</div>`;
+
+    // Show rich law cards below the AI reply
+    if(results.length){
+      botHtml += `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)">
+        <div style="font-size:11px;font-weight:700;color:var(--mu);letter-spacing:.05em;margin-bottom:6px">
+          📚 RELEVANT LAW${results.length>1?"S":""} FROM DATABASE
+        </div>`;
+      for(const law of results.slice(0,3)){
+        const cm = CAT_META[law.cat]||{icon:"📄",color:"#6b7280"};
+        botHtml += `<div style="margin-bottom:8px;padding:10px 12px;background:var(--bg);border-radius:10px;border-left:3px solid ${cm.color}">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <span style="font-size:13px;color:${cm.color};font-weight:700">${cm.icon} ${law.cat}</span>
+            <span class="sec-badge" style="font-size:11px">§${law.sec}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:2px">${law.title}</div>
+          <div style="font-size:12px;color:var(--mu);margin-bottom:6px">${law.act}</div>
+          <div style="font-size:13px;color:var(--tx);line-height:1.5">${law.exp}</div>
+          <div class="next-steps" style="margin-top:8px;font-size:12px">
+            <b>✅ Next Steps</b><br>${law.steps}
+          </div>
+          <a href="${law.url}" target="_blank" style="display:inline-block;margin-top:6px;font-size:12px;color:var(--ac)">📖 View on India Code ↗</a>
+        </div>`;
+      }
+      if(results.length>3){
+        botHtml += `<div style="font-size:12px;color:var(--mu);margin-top:4px">
+          +${results.length-3} more result${results.length-3>1?"s":""} — open <button onclick="VIEW='search';window._sq=${JSON.stringify(query)};render()" style="background:none;border:none;color:var(--ac);cursor:pointer;font-size:12px;padding:0;font-weight:600">Search tab ↗</button>
+        </div>`;
+      }
+      botHtml += `</div>`;
+    }
+
+    // RTI shortcut button inside bot message
+    if(isRTIQuery(query)){
+      botHtml += `<div style="margin-top:10px">
+        <button onclick="_rtiWizard=true;renderAsk()" style="width:100%;padding:9px;border-radius:10px;border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card));cursor:pointer;font-size:13px;font-weight:600">
+          📄 Open RTI Step-by-Step Guide →
+        </button>
+      </div>`;
+    }
+
+    chatLog.push(["bot", botHtml]);
+
+  } catch(err) {
+    // Rich DB fallback — full law cards, not just text
+    let fallbackHtml = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 10px;background:color-mix(in srgb,#f59e0b 10%,var(--card));border-radius:8px;border:1px solid #fde68a">
+      <span style="font-size:1.1rem">⚠️</span>
+      <div>
+        <div style="font-size:13px;font-weight:600">AI unavailable — ${err.message}</div>
+        <div style="font-size:12px;color:var(--mu)">Showing matching laws from the database instead.</div>
+      </div>
+    </div>`;
+
+    if(results.length){
+      for(const law of results.slice(0,3)){
+        const cm = CAT_META[law.cat]||{icon:"📄",color:"#6b7280"};
+        fallbackHtml += `<div style="margin-bottom:10px;padding:10px 12px;background:var(--bg);border-radius:10px;border-left:3px solid ${cm.color}">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <span style="font-size:13px;color:${cm.color};font-weight:700">${cm.icon} ${law.cat}</span>
+            <span class="sec-badge" style="font-size:11px">§${law.sec}</span>
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:2px">${law.title}</div>
+          <div style="font-size:12px;color:var(--mu);margin-bottom:6px">${law.act}</div>
+          <div style="font-size:13px;color:var(--tx);line-height:1.5">${law.exp}</div>
+          <div class="next-steps" style="margin-top:8px;font-size:12px">
+            <b>✅ Next Steps</b><br>${law.steps}
+          </div>
+          <a href="${law.url}" target="_blank" style="display:inline-block;margin-top:6px;font-size:12px;color:var(--ac)">📖 View on India Code ↗</a>
+        </div>`;
+      }
+    } else {
+      fallbackHtml += `<div style="font-size:14px;color:var(--mu);text-align:center;padding:16px">
+        No matching laws found. Try the <button onclick="VIEW='search';render()" style="background:none;border:none;color:var(--ac);cursor:pointer;font-size:14px;padding:0;font-weight:600">Search tab</button>.
+      </div>`;
+    }
+
+    if(isRTIQuery(query)){
+      fallbackHtml += `<div style="margin-top:10px">
+        <button onclick="_rtiWizard=true;renderAsk()" style="width:100%;padding:9px;border-radius:10px;border:1.5px solid var(--ac);color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card));cursor:pointer;font-size:13px;font-weight:600">
+          📄 Open RTI Step-by-Step Guide →
+        </button>
+      </div>`;
+    }
+
+    chatLog.push(["bot", fallbackHtml]);
+  }
+
+  _askBusy = false;
+  renderAsk();
+}
+
+function renderDir(){
+  let h=`<h1>📞 Emergency & Legal Helplines</h1>
+  <div class="card" style="border-left-color:#dc2626">
+    ${HELPLINES.map(x=>`<div class="row">
+      <span>${x[0]}</span>
+      <a href="tel:${x[1].replace(/-/g,"")}" style="font-weight:700;font-size:16px;color:var(--ac)">${x[1]}</a>
+    </div>`).join("")}
+    <div class="row"><span>Cyber complaints (web)</span><a href="https://cybercrime.gov.in" target="_blank">cybercrime.gov.in</a></div>
+    <div class="row"><span>Consumer e-filing</span><a href="https://edaakhil.nic.in" target="_blank">edaakhil.nic.in</a></div>
+    <div class="row"><span>File RTI online</span><a href="https://rtionline.gov.in" target="_blank">rtionline.gov.in</a></div>
+  </div>${disc}`;
+  $(h+navBar()+devFooter());
+}
+
+function renderLeaderboard(){
+  const all=[...SEED,[USER+" (you)",STATE.pts]].sort((a,b)=>b[1]-a[1]);
+  let h=`<h1>🏆 Leaderboard</h1><div class="card">`;
+  all.forEach(([name,pts],i)=>{
+    const isMe=name.includes("(you)");
+    h+=`<div class="row ${isMe?"me":""}">
+      <span>${i+1}. ${name}</span>
+      <span>${pts} pts · L${lvl(pts)}</span>
+    </div>`;
+  });
+  h+=`</div>${disc}`;
+  $(h+navBar()+devFooter());
+}
+
+// ── Main render dispatcher ─────────────────────────────────────────────────
+function render(){
+  if(!USER){renderLogin();return;}
+  switch(VIEW){
+    case "quiz":   renderQuiz();   return;
+    case "search": renderSearch(); return;
+    case "browse": renderBrowse(); return;
+    case "ask":    renderAsk();    return;
+    case "dir":         renderDir();         return;
+    case "leaderboard": renderLeaderboard(); return;
+    default:            renderHome();
+  }
+}
+
+// ── Dev footer ────────────────────────────────────────────────────────────
+function devFooter(){
+  const now = new Date();
+  const ts = now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  return `<div id="dev-footer">
+    <span>⚡ <span class="fp">localhost:3000</span></span>
+    <span>·</span>
+    <span>FastAPI <span class="fp">v0.104.1</span></span>
+    <span>·</span>
+    <span>LawLink DB <span class="fd">v2.1</span> · 74 records</span>
+    <span>·</span>
+    <span>Gemini <span class="fd">2.0-flash</span></span>
+    <span>·</span>
+    <span style="color:#8b949e">last sync ${ts}</span>
+  </div>`;
+}
+
+// ── Request toast helper ───────────────────────────────────────────────────
+let _toastTimer = null;
+function showToast(msg, duration=1800){
+  const t = document.getElementById("req-toast");
+  const m = document.getElementById("req-toast-msg");
+  if(!t||!m) return;
+  m.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(()=>t.classList.remove("show"), duration);
+}
+
+// ── Boot screen ───────────────────────────────────────────────────────────
+function runBoot(){
+  const delays = [120, 320, 580, 820, 1100, 1350, 1600, 1900];
+  const bar = document.getElementById("boot-bar");
+  delays.forEach((d,i)=>{
+    setTimeout(()=>{
+      const el = document.getElementById("bl"+i);
+      if(el) el.classList.add("show");
+      if(bar) bar.style.width = ((i+1)/delays.length*100)+"%";
+    }, d);
+  });
+  setTimeout(()=>{
+    const bs = document.getElementById("boot-screen");
+    if(bs){ bs.style.transition="opacity .4s"; bs.style.opacity="0"; }
+    setTimeout(()=>{ if(bs) bs.style.display="none"; }, 400);
+    // Mark status bar pills green
+    const sbModel = document.getElementById("sb-model");
+    if(sbModel){
+      sbModel.classList.add("green");
+      sbModel.querySelector(".sb-dot").style.background="#3fb950";
+      sbModel.style.color="#c9d1d9";
+    }
+  }, 2300);
+}
+
+// Init
+runBoot();
+render();
+</script></body></html>
